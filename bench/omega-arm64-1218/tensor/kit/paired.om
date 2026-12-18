@@ -1,0 +1,215 @@
+om2
+note Rows are label, number per contestant, peer samples then Omega samples.
+note Wall input is decimal milliseconds with six places. Output preserves half ns.
+global input uchar 524288
+global cursor ulong 1
+global first ulong 60
+global delta long 60
+global ways ulong 61
+global orderRaw ulong 61
+global orderFamily ulong 61
+global totals ulong 3
+text dash "-"
+text na "NA\tNA\t"
+text header "case\tblocks\twin\ttie\tloss\tmedian_gap\tlow95\thigh95\tlow_family\thigh_family\tfamily\n"
+fn outv a view uchar * to void
+e = len a
+p = ulong 0
+while lt p e bound 65536
+k = write 1 a p sub e p
+if le k 0
+exit 90
+end
+p = add p ulong k
+end
+end
+note putu: v in decimal, then a newline
+note a part of a global is error 19, so the digits go in a local array
+fn putu v ulong sep uchar to void
+b = new uchar 21 0
+i = ulong 20
+put b 20 sep
+n = v
+while true bound 20
+i = sub i 1
+put b i uchar add rem n 10 48
+n = div n 10
+if eq n 0
+break
+end
+end
+outv part b i sub 21 i
+end
+
+fn value sep uchar to ulong
+i = get cursor 0
+v = ulong 0
+scale = ulong 0
+while ne get input i sep bound 24
+b = get input i
+if eq b 46
+if ne scale 0
+exit 3
+end
+scale = ulong 1
+else
+if or lt b 48 gt b 57
+exit 3
+end
+if gt v 100000000000
+exit 3
+end
+v = add mul v 10 sub ulong b 48
+scale = mul scale 10
+end
+i = add i 1
+end
+if or eq i get cursor 0 gt scale 1000000
+exit 3
+end
+put cursor 0 add i 1
+if eq scale 0
+scale = ulong 1
+end
+ret mul v div 1000000 scale
+end
+note Compute the most central valid order statistic by exact integer binomial tails.
+note Return a one-based rank. Zero flags too few pairs for a finite interval.
+fn rank n ulong family ulong to ulong
+tail = ulong 0
+k = ulong 0
+limit = div shl ulong 1 n mul family 40
+for j ulong div n 2
+tail = add tail get ways j
+if gt tail limit
+break
+end
+k = add j 1
+end
+ret k
+end
+fn orders family ulong to void
+put ways 0 1
+for i ulong 60
+n = add i 1
+j = n
+while gt j 0 bound 60
+put ways j add get ways j get ways sub j 1
+j = sub j 1
+end
+put orderRaw n rank n 1
+put orderFamily n rank n family
+end
+end
+fn showgap x long to void
+y = x
+if lt x 0
+outv dash
+y = neg x
+end
+v = ulong y
+putu div v 2000000 46
+fraction = mul rem v 2000000 5
+b = new uchar 8 0
+for j ulong 7
+put b sub 6 j uchar add 48 rem fraction 10
+fraction = div fraction 10
+end
+put b 7 9
+outv b
+end
+fn interval n ulong k ulong to void
+if eq k 0
+outv na
+ret
+end
+showgap mul get delta sub k 1 2
+showgap mul get delta sub n k 2
+end
+fn compare n ulong to void
+for i ulong 3
+put totals i 0
+end
+for i ulong n
+put first i value 9
+end
+for i ulong n
+sep = uchar 9
+if eq add i 1 n
+sep = uchar 10
+end
+d = sub long get first i long value sep
+bucket = ulong 1
+if gt d 0
+bucket = ulong 0
+end
+if lt d 0
+bucket = ulong 2
+end
+put totals bucket add get totals bucket 1
+j = i
+while gt j 0 bound 60
+p = get delta sub j 1
+if le p d
+break
+end
+put delta j p
+j = sub j 1
+end
+put delta j d
+end
+end
+fn main to int
+size = ulong 0
+while lt size 524288 bound 524288
+r = read 0 input size sub 524288 size
+if lt r 0
+ret 2
+end
+if eq r 0
+break
+end
+size = add size ulong r
+end
+if or eq size 0 eq size 524288
+ret 2
+end
+if ne get input sub size 1 10
+ret 3
+end
+family = ulong 0
+for j ulong size
+if eq get input j 10
+family = add family 1
+end
+end
+orders family
+outv header
+while lt get cursor 0 size bound 4096
+a = get cursor 0
+b = a
+while ne get input b 9 bound 256
+b = add b 1
+end
+put cursor 0 add b 1
+raw = value 9
+n = div raw 1000000
+if or or eq n 0 gt n 60 ne mul n 1000000 raw
+ret 4
+end
+compare n
+w = write 1 input a add sub b a 1
+if ne w long add sub b a 1
+ret 5
+end
+putu n 9
+for k ulong 3
+putu get totals k 9
+end
+showgap add get delta div n 2 get delta div sub n 1 2
+interval n get orderRaw n
+interval n get orderFamily n
+putu family 10
+end
+ret 0
+end

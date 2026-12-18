@@ -1,0 +1,4 @@
+3f66b3bbb4f18132e47852ab2d985a6e1b100134cd1f2c520bc2a9a09554a7ef  replay
+4152093809e082fadb884e61dc385feb6dda65683aa714582b3ec76b695b7c90  summary
+52bfca9f5d7fa97b745ae41f295c62cb92853f98494ccc62748a0df7f0b0c569  check
+{"tool":"omega-inspector","command":"scan","engine":"pnp","rc":0,"verdict":"CLEAN","functions":1,"edges":0,"max_regs":9,"reg_warn":0,"reg_over":0,"spill_regs":0,"param_over6":0,"decl_after_fn":0,"nested_new":0,"long_ident":0,"eager_bounds":0,"unbounded_while":0,"witt_xor_guard":0,"call_cycles":0,"zeon_retry_trap":0,"err16_syntax":0,"err11_ambig":0,"err9_params":0,"err25_target":0}

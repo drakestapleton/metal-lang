@@ -1,0 +1,29 @@
+task {
+buf src[589888];
+buf dst[131072];
+proc main() {
+  let count = read(0,src,0,589888);
+  if count != 589888 { return 2; }
+  var i = 0;
+  while i < 64 {
+    let x = 64 + i * 1024;
+    let bank = src[i] % 1;
+    let first = 65600 + bank * 524288;
+    var j = 0;
+    while j < 512 {
+      let y = first + j * 1024;
+      var s = 0;
+      var t = 0;
+      while t < 1024 {
+        s = s + src[x+t+0] * src[y+t+0];
+        t = t + 1;
+      }
+      store32(dst,(i*512+j)*4,s);
+      j = j + 1;
+    }
+    i = i + 1;
+  }
+  write(1,dst,0,131072);
+  return 0;
+}
+}

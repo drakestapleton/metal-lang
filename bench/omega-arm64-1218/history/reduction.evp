@@ -1,0 +1,19 @@
+; Natural-number identities used by newline partitioning and whole-period reuse.
+; The leaves are counts or sums of already validated, disjoint complete lines.
+theorem Scan.merge
+  (forall a Nat (forall b Nat (forall c Nat (Eq@1 Nat
+    (Count.plus (Count.plus a b) c) (Count.plus a (Count.plus b c))))))
+  Count.assoc
+theorem Scan.rotate
+  (forall a Nat (forall b Nat (Eq@1 Nat (Count.plus a b) (Count.plus b a))))
+  Count.comm
+theorem Scan.copies
+  (forall x Nat (forall y Nat (forall z Nat (Eq@1 Nat
+    (Count.times (Count.plus x y) z)
+    (Count.plus (Count.times x z) (Count.times y z))))))
+  Count.addTimes
+theorem Scan.components
+  (forall x Nat (forall y Nat (forall z Nat (Eq@1 Nat
+    (Count.times x (Count.plus y z))
+    (Count.plus (Count.times x y) (Count.times x z))))))
+  Count.timesAdd

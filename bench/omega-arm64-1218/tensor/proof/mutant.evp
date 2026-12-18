@@ -1,0 +1,29 @@
+; Lane summaries a,b,c,d receive new contributions p,q,r,s.
+; A single exchange is the two-lane step. Apply it twice and combine the pairs.
+def Tile.sum (forall a Nat (forall b Nat (forall c Nat (forall d Nat Nat))))
+  (fun a Nat (fun b Nat (fun c Nat (fun d Nat
+    (Count.plus (Count.plus a b) (Count.plus c d))))))
+theorem Tile.step
+  (forall a Nat (forall b Nat (forall c Nat (forall d Nat
+   (forall p Nat (forall q Nat (forall r Nat (forall s Nat
+    (Eq@1 Nat
+     (Tile.sum (Count.plus a p) (Count.plus b q) (Count.plus c r) (Count.plus d s))
+     (Count.plus (Tile.sum a b c d) (Tile.sum p q r s)))))))))))
+  by intro a intro b intro c intro d intro p intro q intro r intro s exact
+    (Count.trans
+     (Tile.sum (Count.plus a p) (Count.plus b q) (Count.plus c r) (Count.plus d s))
+     (Count.plus (Tile.sum a b p q) (Tile.sum c r d s))
+     (Count.plus (Tile.sum a b c d) (Tile.sum p q r s))
+     (Count.liftLeft Count.plus (Tile.sum a p b q) (Tile.sum a b p q)
+       (Tile.sum c r d s) (Count.exchange a p b q))
+     (Count.trans
+       (Count.plus (Tile.sum a b p q) (Tile.sum c r d s))
+       (Count.plus (Tile.sum a b p q) (Tile.sum c d r s))
+       (Count.plus (Tile.sum a b c d) (Tile.sum p q r s))
+       (Count.liftRight Count.plus (Tile.sum c r d s) (Tile.sum c d r s)
+         (Tile.sum a b p q) (Count.exchange c r d s))
+       (Count.exchange (Count.plus a b) (Count.plus p q) (Count.plus c d) (Count.plus r s))))
+; One more 64-byte block adds 64 scalar terms.
+theorem Tile.stride (forall n Nat (Eq@1 Nat
+  (Count.times (Nat.succ n) 64) (Count.plus (Count.times n 64) 64)))
+  by intro n exact (Count.succTimes n 63)

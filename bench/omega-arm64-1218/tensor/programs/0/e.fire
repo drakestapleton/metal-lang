@@ -1,0 +1,31 @@
+partial def dot(x: u64, y: u64, t: u64, s: u64) : u64 :=
+  if t >= 1024 then s else
+  dot(x,y,t + 4,s + rtByte(x + t + 0) * rtByte(y + t + 0) + rtByte(x + t + 1) * rtByte(y + t + 1) + rtByte(x + t + 2) * rtByte(y + t + 2) + rtByte(x + t + 3) * rtByte(y + t + 3))
+
+partial def cols(x: u64, y: u64, out: u64, j: u64, cap: u64) : u64 :=
+  if j >= cap then 0 else
+  let z := dot(x,y + j * 1024,0,0);
+  let saved := rtSetWord(out + j * 4,z);
+  cols(x,y,out,j + 1,cap)
+
+partial def rows(src: u64, dst: u64, i: u64) : u64 :=
+  if i >= 64 then 0 else
+  let x := src + 64 + i * 1024;
+  let bank := rtByte(src + i) % 1;
+  let y := src + 65600 + bank * 524288;
+  let z := cols(x,y,dst + i * 512 * 4,0,512 );
+  rows(src,dst,i + 1)
+
+partial def sendbuf(p: u64, n: u64) : u64 :=
+  if n = 0 then 0 else
+  let r := sys_write(1,p,n);
+  if r = 0 || r > n then 3 else sendbuf(p + r,n - r)
+
+partial def main(argc: u64, argv: u64) : u64 :=
+  let src := sys_calloc(589888,1);
+  let dst := sys_calloc(131072,1);
+  if src = 0 || dst = 0 then 4 else
+  let r := sys_read(0,src,589888);
+  if r != 589888 then 2 else
+  let z := rows(src,dst,0);
+  sendbuf(dst,131072)

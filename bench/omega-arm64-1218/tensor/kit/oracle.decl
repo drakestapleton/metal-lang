@@ -1,0 +1,5 @@
+note The oracle performs outer products into a row of partial sums.
+note Arguments are shape, pattern (0..2 random, 3 zero, 4 max, 5 impulse), and mode.
+global stimulus uchar 4300000
+global expected uchar 1048576
+global acc ulong 4096

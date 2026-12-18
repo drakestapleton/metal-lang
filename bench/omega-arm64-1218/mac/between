@@ -1,0 +1,9 @@
+18:48  up 1 day, 13:36, 1 user, load averages: 7.71 14.67 18.88
+Processes: 503 total, 2 running, 501 sleeping, 3500 threads
+2026/12/17 18:48:29
+Load Avg: 7.71, 14.67, 18.88
+CPU usage: 20.45% user, 26.67% sys, 52.86% idle
+SharedLibs: 136M resident, 33M data, 16M linkedit.
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded

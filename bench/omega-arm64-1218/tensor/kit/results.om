@@ -1,0 +1,310 @@
+om2
+note Check every position before extracting the 42 measured samples per cell.
+global input uchar 1048576
+global cursor ulong 1
+global samples ulong 1470
+global sorted ulong 42
+global mid ulong 7
+global tally ulong 3
+text header "shape\tround\tpattern\tslot\trole\tns\n"
+text cols "shape\tFire_ns\tMetal_ns\tOmega_ns\tOmega_dot_ns\tFire4_ns\tMetal4_ns\tOmega4_ns\n"
+text grid "shape\tOmega_role\tpeer_role\tOmega_ns\tpeer_ns\tresult\tblock_wins\tblock_ties\tblock_losses\n"
+text speed "shape\tFire_ms\tMetal_ms\tOmega_dot_ms\tFire_over_dot\tMetal_over_dot\n"
+text names "prefill causal experts logits decode "
+text win "win\t"
+text loss "loss\t"
+text tie "tie\t"
+fn outv a view uchar * to void
+e = len a
+p = ulong 0
+while lt p e bound 65536
+k = write 1 a p sub e p
+if le k 0
+exit 90
+end
+p = add p ulong k
+end
+end
+note putu: v in decimal, then a newline
+note a part of a global is error 19, so the digits go in a local array
+fn putu v ulong sep uchar to void
+b = new uchar 21 0
+i = ulong 20
+put b 20 sep
+n = v
+while true bound 20
+i = sub i 1
+put b i uchar add rem n 10 48
+n = div n 10
+if eq n 0
+break
+end
+end
+outv part b i sub 21 i
+end
+
+fn readnum sep uchar to ulong
+i = get cursor 0
+v = ulong 0
+while ne get input i sep bound 15
+d = get input i
+if or lt d 48 gt d 57
+exit 3
+end
+v = add mul v 10 sub ulong d 48
+i = add i 1
+end
+if eq i get cursor 0
+exit 3
+end
+put cursor 0 add i 1
+ret v
+end
+fn record r ulong offset ulong slot ulong to void
+test = readnum 9
+if ne test rem add offset r 5
+exit 4
+end
+if ne readnum 9 r
+exit 5
+end
+seed = readnum 9
+pat = rem r 3
+if lt r 3
+pat = add r 3
+end
+if ne seed pat
+exit 6
+end
+if ne readnum 9 slot
+exit 7
+end
+role = readnum 9
+k = slot
+if eq rem div add r 1 7 2 0
+k = sub 6 slot
+end
+if ne role rem add r k 7
+exit 8
+end
+v = readnum 10
+if or eq v 0 gt v 100000000000
+exit 9
+end
+if ge r 6
+put samples add mul add mul test 7 role 42 sub r 6 v
+end
+end
+fn loadfile to void
+size = ulong 0
+while lt size 1048576 bound 1048576
+n = read 0 input size sub 1048576 size
+if lt n 0
+exit 10
+end
+if eq n 0
+break
+end
+size = add size ulong n
+end
+for j ulong len header
+if ne get input j get header j
+exit 11
+end
+end
+put cursor 0 len header
+for r ulong 48
+for s ulong 5
+for i ulong 7
+record r s i
+end
+end
+end
+if ne size get cursor 0
+exit 12
+end
+end
+fn name id ulong sep uchar to void
+start = ulong 0
+j = ulong 0
+for k ulong len names
+if eq get names k 32
+if eq id j
+w = write 1 names start sub k start
+if ne w long sub k start
+exit 13
+end
+put input 0 sep
+q = write 1 input 0 1
+if ne q 1
+exit 14
+end
+ret
+end
+start = add k 1
+j = add j 1
+end
+end
+exit 15
+end
+fn half x ulong sep uchar to void
+putu div x 2 46
+putu mul rem x 2 5 sep
+end
+fn middle off ulong to ulong
+for i ulong 42
+x = get samples add off i
+j = i
+while gt j 0 bound 42
+z = get sorted sub j 1
+if le z x
+break
+end
+put sorted j z
+j = sub j 1
+end
+put sorted j x
+end
+ret add get sorted 20 get sorted 21
+end
+fn compare test ulong a ulong b ulong raw bool to void
+base = mul test 294
+name test 9
+if raw
+putu 42 9
+end
+for j ulong 3
+put tally j 0
+end
+for i ulong 42
+x = get samples add add base mul a 42 i
+y = get samples add add base mul b 42 i
+if raw
+putu y 9
+end
+k = ulong 1
+if lt x y
+k = ulong 0
+end
+if gt x y
+k = ulong 2
+end
+put tally k add get tally k 1
+end
+if raw
+for i ulong 42
+sep = uchar 9
+if eq i 41
+sep = uchar 10
+end
+putu get samples add add base mul a 42 i sep
+end
+ret
+end
+putu a 9
+putu b 9
+x = get mid a
+y = get mid b
+half x 9
+half y 9
+if lt x y
+outv win
+else
+if gt x y
+outv loss
+else
+outv tie
+end
+end
+putu get tally 0 9
+putu get tally 1 9
+putu get tally 2 10
+end
+fn scaled a ulong b ulong sep uchar to void
+n = div add mul a 1000 div b 2 b
+putu div n 1000 46
+put input 0 uchar add 48 rem div n 100 10
+put input 1 uchar add 48 rem div n 10 10
+put input 2 uchar add 48 rem n 10
+put input 3 sep
+w = write 1 input 0 4
+if ne w 4
+exit 16
+end
+end
+fn summary test ulong to void
+name test 9
+fire = get mid 0
+metal = get mid 1
+dot = get mid 3
+if lt get mid 4 fire
+fire = get mid 4
+end
+if lt get mid 5 metal
+metal = get mid 5
+end
+scaled fire 2000000 9
+scaled metal 2000000 9
+scaled dot 2000000 9
+scaled fire dot 9
+scaled metal dot 10
+end
+fn main to int
+loadfile
+mode = argcnt
+if gt mode 5
+ret 17
+end
+if eq mode 5
+outv speed
+end
+if eq mode 1
+outv cols
+else
+if eq mode 2
+outv grid
+end
+end
+for t ulong 5
+for j ulong 7
+put mid j middle mul add mul t 7 j 42
+end
+if eq mode 5
+summary t
+continue
+end
+if eq mode 1
+name t 9
+for i ulong 7
+sep = uchar 9
+if eq i 6
+sep = uchar 10
+end
+half get mid i sep
+end
+else
+if eq mode 2
+compare t 2 0 false
+compare t 2 1 false
+compare t 6 4 false
+compare t 6 5 false
+compare t 3 2 false
+end
+f = ulong 0
+m = ulong 1
+if lt get mid 4 get mid 0
+f = ulong 4
+end
+if lt get mid 5 get mid 1
+m = ulong 5
+end
+if le mode 3
+compare t 3 f eq mode 3
+end
+if ne mode 3
+compare t 3 m eq mode 4
+end
+end
+end
+ret 0
+end

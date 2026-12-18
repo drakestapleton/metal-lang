@@ -1,0 +1,18 @@
+; Nat only. The signed bitcast and the log grammar are checked separately.
+theorem Guard.bias
+  (forall i Nat (Eq@1 Nat (Count.plus 8 i) (Count.plus i 8)))
+  by intro i exact (Count.comm 8 i)
+
+; Rearrange disjoint subtree totals from row order to worker order.
+theorem Walk.exchange
+  (forall a Nat (forall b Nat (forall c Nat (forall d Nat
+    (Eq@1 Nat (Count.plus (Count.plus a b) (Count.plus c d))
+      (Count.plus (Count.plus a c) (Count.plus b d)))))))
+  Count.exchange
+
+; Count the initial period in addition to the copies found by vector comparison.
+theorem Scan.includeFirst
+  (forall n Nat (forall width Nat
+    (Eq@1 Nat (Count.times (Nat.succ n) width)
+      (Count.plus (Count.times n width) width))))
+  Count.succTimes

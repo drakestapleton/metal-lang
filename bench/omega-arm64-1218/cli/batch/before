@@ -1,0 +1,12 @@
+some avg10=0.63 avg60=0.86 avg300=0.92 total=8449149835
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+usage_usec 588331854000
+user_usec 421285438000
+system_usec 167046416000
+nice_usec 373883021000
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0

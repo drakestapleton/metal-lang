@@ -1,0 +1,126 @@
+fn append c uchar to void
+i = get here 0
+put source i c
+put here 0 add i 1
+end
+fn decimal value ulong to void
+d = ulong 1000000000
+while gt d value bound 10
+if eq d 1
+break
+end
+d = div d 10
+end
+while ne d 0 bound 10
+append uchar add 48 rem div value d 10
+d = div d 10
+end
+end
+fn lower t view uchar * to void
+i = ulong 0
+while lt i len t bound 4096
+c = get t i
+i = add i 1
+if eq c 64
+decimal get param sub ulong get t i 48
+i = add i 1
+else
+append c
+end
+end
+end
+fn generate lang ulong mask bool width ulong to void
+if eq lang 0
+lower fstart
+for k ulong width bound 8
+put param 0 k
+lower fstep
+end
+lower fcol
+lower frows
+if mask
+lower fprefix
+else
+lower ffull
+end
+lower fwrite
+lower ftail
+ret
+end
+if eq lang 1
+lower mh
+lower mrows
+if mask
+lower mprefix
+else
+lower mfull
+end
+lower mcol
+for k ulong width bound 8
+put param 0 k
+lower mstep
+end
+lower mstore
+lower mtail
+ret
+end
+lower oh
+lower orows
+if mask
+lower oprefix
+else
+lower ofull
+end
+lower ocol
+if eq lang 3
+lower odot
+else
+if eq width 4
+lower oblock
+for lane ulong 4
+put param 0 lane
+lower olane
+end
+lower oend
+else
+lower ostart
+lower ostep
+end
+end
+lower ostore
+lower otail
+end
+fn main to int
+if ne argcnt 4
+ret 80
+end
+id = selector 1
+lang = selector 2
+width = selector 3
+if or gt lang 3 and ne width 1 ne width 4
+ret 84
+end
+if and eq lang 3 ne width 1
+ret 85
+end
+configure id
+for i ulong 5
+put param i get shape i
+end
+m = get shape 1
+n = get shape 2
+k = get shape 3
+base = add m mul m k
+stride = mul n k
+put param 5 base
+put param 6 stride
+put param 7 add base mul stride get shape 4
+put param 8 mul mul m n 4
+put param 9 width
+generate lang eq id 1 width
+w = write 1 source 0 get here 0
+if ne w long get here 0
+ret 86
+end
+ret 0
+end

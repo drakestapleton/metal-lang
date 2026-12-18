@@ -1,0 +1,8 @@
+PASS udot8
+positive=0
+partial=103
+unequal=103
+too_long=103
+left_oob=103
+right_oob=103
+empty=103

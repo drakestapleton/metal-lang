@@ -1,0 +1,40 @@
+fn selector pos ulong to ulong
+n = argread pos digit 0 4
+if ne n 1
+exit 80
+end
+x = get digit 0
+if or lt x 48 gt x 57
+exit 81
+end
+ret sub ulong x 48
+end
+fn dims id ulong m ulong n ulong k ulong banks ulong to void
+put shape 0 id
+put shape 1 m
+put shape 2 n
+put shape 3 k
+put shape 4 banks
+end
+fn configure id ulong to void
+if eq id 0
+dims id 64 512 1024 1
+else
+if eq id 1
+dims id 512 512 128 1
+else
+if eq id 2
+dims id 128 256 1024 8
+else
+if eq id 3
+dims id 8 4096 1024 1
+else
+if ne id 4
+exit 82
+end
+dims id 1 4096 1024 1
+end
+end
+end
+end
+end

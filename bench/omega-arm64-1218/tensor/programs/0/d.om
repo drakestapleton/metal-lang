@@ -1,0 +1,31 @@
+om2
+global src uchar 589888
+global dst uchar 131072
+fn main to int
+r = read 0 src 0 589888
+if ne r 589888
+ret 2
+end
+for i ulong 64
+x = add 64 mul i 1024
+bank = rem ulong get src i 1
+first = add 65600 mul bank 524288
+for j ulong 512
+y = add first mul j 1024
+s = ulong udot8 src x 1024 src y 1024
+off = mul add mul i 512 j 4
+for k ulong 4
+put dst add off k uchar and shr s mul k 8 255
+end
+end
+end
+p = ulong 0
+while lt p 131072 bound 131072
+n = write 1 dst p sub 131072 p
+if le n 0
+ret 3
+end
+p = add p ulong n
+end
+ret 0
+end

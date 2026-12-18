@@ -1,0 +1,7 @@
+Fri Dec 18 01:28:21 UTC 2026
+some avg10=4.96 avg60=2.84 avg300=2.34 total=8504440396
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+17.91 16.96 14.19 18/1709 148746
+997
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:       6    0.99   61.59    9.27   17.22    0.00    0.00    0.00    0.00    0.00   10.93

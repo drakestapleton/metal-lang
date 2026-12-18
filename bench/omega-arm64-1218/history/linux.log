@@ -1,0 +1,10 @@
+4991445e6a06ec2607d38ed4bd0d4b9076b7ad026640fe7293d7c1fb0e02f6ad  guards
+PASS 272 input addresses and 273 scratch addresses
+normal=0
+low=103
+high=103
+{"tool":"omega-inspector","command":"scan","engine":"pnp","rc":0,"verdict":"CLEAN","functions":1,"edges":0,"max_regs":5,"reg_warn":0,"reg_over":0,"spi
+OMEV02_KERNEL_V2_PASS profile=1 decls=42 slab_merkle_root=d7e5f256f9eaa79cecfa91decd04ba68298060bd1e0eab3acb724a68f430697c payload_sha256=66e9f76579ab7157dbdb4219686863be9d2185928eaa5c38250c9fe899a57292 kernel_sha256=a660e71cdff2f96a90afdcac826ab643e9eb45d270e970b9facb5808020f60dc io_mode=mapnew axiom_mask=0 declared_axioms=NONE
+OMEV02_KERNEL_V2_PASS profile=1 decls=45 slab_merkle_root=2b8f07d7c51f4893c6a8d76546cbec505fad6661b81f72ee21d5c7e720f6e366 payload_sha256=9afcba99684f879de5e26439583456fb66545381112a147f0d756e260659fb6b kernel_sha256=a660e71cdff2f96a90afdcac826ab643e9eb45d270e970b9facb5808020f60dc io_mode=mapnew axiom_mask=0 declared_axioms=NONE
+OMEV02_KERNEL_V2_REJECT rc=76
+broken=76

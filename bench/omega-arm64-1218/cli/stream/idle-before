@@ -1,0 +1,3 @@
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:       7    1.50    5.50   13.50    0.00    0.00    0.00    0.00    0.00    0.00   79.50
+Average:      19    0.00    5.58    4.57    0.00    0.00    0.00    0.00    0.00    0.00   89.85

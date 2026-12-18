@@ -1,0 +1,115 @@
+fn sendv buf view uchar * n ulong to void
+p = ulong 0
+while lt p n bound 4300000
+r = write 1 buf p sub n p
+if le r 0
+exit 85
+end
+p = add p ulong r
+end
+end
+fn outer left ulong right ulong limit ulong depth ulong to void
+for term ulong depth bound 1024
+a = ulong get stimulus add left term
+cursor = add right term
+for j ulong limit bound 4096
+b = ulong get stimulus cursor
+put acc j add get acc j mul a b
+cursor = add cursor depth
+end
+end
+end
+fn packrow row ulong pattern ulong limit ulong to void
+cols = get shape 2
+depth = get shape 3
+for j ulong cols bound 4096
+x = get acc j
+if ge x shl ulong 1 32
+exit 84
+end
+if and ge pattern 3 lt j limit
+want = ulong 0
+if eq pattern 4
+want = mul depth mul ulong 255 255
+end
+if eq pattern 5
+want = ulong 1
+end
+if ne x want
+exit 86
+end
+end
+off = mul add mul row cols j 4
+for z ulong 4
+put expected add off z uchar rem x 256
+x = div x 256
+end
+end
+end
+fn reference pattern ulong to void
+id = get shape 0
+rows = get shape 1
+cols = get shape 2
+depth = get shape 3
+banks = get shape 4
+weights = add rows mul rows depth
+for row ulong rows bound 512
+limit = cols
+if eq id 1
+limit = add row 1
+end
+bank = rem ulong get stimulus row banks
+for j ulong cols bound 4096
+put acc j 0
+end
+outer add rows mul row depth add weights mul mul bank cols depth limit depth
+packrow row pattern limit
+end
+end
+fn main to int
+if ne argcnt 4
+ret 80
+end
+id = selector 1
+configure id
+pattern = selector 2
+mode = selector 3
+if or gt pattern 5 gt mode 1
+ret 83
+end
+rows = get shape 1
+cols = get shape 2
+depth = get shape 3
+banks = get shape 4
+weights = add rows mul rows depth
+count = add weights mul banks mul depth cols
+state = add ulong 111613 add mul id 1103515245 mul pattern 69069
+for p ulong count bound 4300000
+state = xor state shl state 13
+state = xor state shr state 7
+state = xor state shl state 17
+v = uchar shr state 56
+if eq pattern 3
+v = uchar 0
+end
+if eq pattern 4
+v = uchar 255
+end
+if eq pattern 5
+v = uchar 0
+if ge p rows
+if eq rem sub p rows depth sub depth 1
+v = uchar 1
+end
+end
+end
+put stimulus p v
+end
+if eq mode 0
+sendv stimulus count
+ret 0
+end
+reference pattern
+sendv expected mul mul rows cols 4
+ret 0
+end

@@ -1,0 +1,178 @@
+om2
+note Native Linux process timer. Verify stdout against the named oracle after timing.
+global buf uchar 8388608
+global oracle uchar 8388608
+global argv uchar 4096
+global statebuf uchar 8
+global pipes uchar 16
+global path uchar 4
+text header "shape\tround\tpattern\tslot\trole\tns\n"
+fn outv a view uchar * to void
+e = len a
+p = ulong 0
+while lt p e bound 65536
+k = write 1 a p sub e p
+if le k 0
+exit 90
+end
+p = add p ulong k
+end
+end
+note putu: v in decimal, then a newline
+note a part of a global is error 19, so the digits go in a local array
+fn putu v ulong sep uchar to void
+b = new uchar 21 0
+i = ulong 20
+put b 20 sep
+n = v
+while true bound 20
+i = sub i 1
+put b i uchar add rem n 10 48
+n = div n 10
+if eq n 0
+break
+end
+end
+outv part b i sub 21 i
+end
+
+fn handle p ulong to int
+ret or int get pipes p shl int get pipes add p 1 8
+end
+fn closefd d int to void
+rc = fclose d
+if ne rc 0
+exit 52
+end
+end
+fn redirect d int targetfd int to void
+r = dupfd d targetfd 0
+if lt r 0
+exit 53
+end
+closefd d
+end
+fn datafd test ulong label uchar pattern ulong to int
+put path 0 uchar add test 48
+put path 1 47
+put path 2 label
+put path 3 uchar add pattern 48
+d = fopen path 0 4 0 0
+if lt d 0
+exit 54
+end
+ret int d
+end
+fn launch test ulong role ulong to void
+put argv 0 1
+put argv 1 0
+put argv 2 3
+put argv 3 0
+put argv 4 uchar add test 48
+put argv 5 47
+put argv 6 uchar add role 97
+x = execprog argv 0 7
+exit 51
+end
+fn join pid long to void
+r = waitpid int pid statebuf 0 4 0
+if ne r pid
+exit 56
+end
+for j ulong 4
+if ne get statebuf j 0
+exit 57
+end
+end
+end
+fn collect fd int expected bool to ulong
+p = ulong 0
+while lt p 8388608 bound 8388608
+n = long 0
+if expected
+n = read fd oracle p sub 8388608 p
+else
+n = read fd buf p sub 8388608 p
+end
+if lt n 0
+exit 58
+end
+if eq n 0
+closefd fd
+ret p
+end
+p = add p ulong n
+end
+exit 59
+end
+fn trial test ulong role ulong pattern ulong to ulong
+fd = datafd test 105 pattern
+rc = pipefds pipes 0 8 0
+if ne rc 0
+exit 60
+end
+start = monons
+pid = fork
+if lt pid 0
+exit 62
+end
+if eq pid 0
+closefd handle 0
+redirect fd 0
+redirect handle 4 1
+launch test role
+exit 63
+end
+closefd fd
+closefd handle 4
+n = collect handle 0 false
+join pid
+stop = monons
+if or le stop start lt start 0
+exit 64
+end
+m = collect datafd test 114 pattern true
+if or eq m 0 ne n m
+exit 65
+end
+for j ulong n bound 8388608
+if ne get buf j get oracle j
+exit 66
+end
+end
+ret ulong sub stop start
+end
+note Reverse a cyclic order after each seven blocks. Change the starting shape every block.
+fn main to int
+if gt argcnt 2
+ret 80
+end
+outv header
+for r ulong 48
+pattern = rem r 3
+if lt r 3
+pattern = add r 3
+end
+if and gt argcnt 1 eq r 6
+break
+end
+for t ulong 5
+test = rem add t r 5
+for i ulong 7
+slot = i
+if eq rem div add r 1 7 2 0
+slot = sub 6 i
+end
+role = rem add slot r 7
+elapsed = trial test role pattern
+putu test 9
+putu r 9
+putu pattern 9
+putu i 9
+putu role 9
+putu elapsed 10
+end
+end
+end
+ret 0
+end

@@ -1,0 +1,4 @@
+om2
+note Shared dimension contract. rho, rows, outputs, depth, banks.
+global shape ulong 5
+global digit uchar 4

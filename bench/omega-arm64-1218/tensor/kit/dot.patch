@@ -1,0 +1,79 @@
+--- a/seed/omc/omc.om
++++ b/seed/omc/omc.om
+@@ -3265,2 +3265,5 @@
+ fn kw w ulong to ulong
++if and eq w 242471625845 and eq get xtarget 0 0 eq get xefa 0 0
++ret 248
++end
+ if and eq w 6907493 eq get xtarget 0 2
+@@ -10209,2 +10212,52 @@
+ end
++note udot8 a off n b off n. AArch64 FEAT_DotProd only. Check both byte spans.
++note Accept equal nonzero multiples of 64 up to 65536. Even 255*255 per
++note product fits the unsigned 32-bit horizontal sum under this bound.
++fn hdot8 dst ulong x ulong to void
++e = harray x 0
++a_p 77 add x 23 e
++a_p 77 add x 24 a_g 77 add x 21
++a_p 77 add x 25 a_g 77 add x 22
++e = harray x 0
++save
++basearg 1 a_g 77 add x 23
++loadarg 16 1 a_g 77 add x 24
++e3 2332033024 1 1 16
++loadarg 3 1 a_g 77 add x 25
++basearg 2 e
++loadarg 16 1 a_g 77 add x 21
++e3 2332033024 2 2 16
++loadarg 4 1 a_g 77 add x 22
++emit 3942908031
++trapc 1 3
++emit 4043374719
++trapc 3 3
++matconst 16 65536
++e3 3942645760 31 3 16
++trapc 8 3
++matconst 16 63
++emit 3926917247
++trapc 1 3
++note Four independent u32x4 accumulators. Load 64 bytes per input, advance both.
++emit 1325458432
++emit 1325458433
++emit 1325458434
++emit 1325458435
++head = get oc 0
++emit 1289691172
++emit 1289691216
++emit 1854968960
++emit 1855034529
++emit 1855100098
++emit 1855165667
++emit 4043374691
++again = mbranch 1
++patch19 again head
++emit 1319207936
++emit 1319339074
++emit 1319273472
++emit 1320269824
++emit 505806848
++hreturn dst x
++end
+ fn hcopy to void
+@@ -12960,2 +13013,5 @@
+ okm = ulong 0
++if eq c 248
++okm = ulong 1
++end
+ if or or eq c 100 eq c 101 or eq c 102 eq c 103
+@@ -13028,2 +13084,6 @@
+ put a_ar add get a_rb 77 add x 7 get nslot 0
++if eq c 248
++hdot8 dst x
++ret
++end
+ if and ge c 241 le c 243
+@@ -14158,3 +14218,3 @@
+ end
+-if or eq c 245 eq c 246
++if or or eq c 245 eq c 246 eq c 248
+ hostval c dst
