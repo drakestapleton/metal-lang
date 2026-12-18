@@ -1,0 +1,11 @@
+Median of 6 rotating rounds after two warmups; includes startup and stdout. Speedup = kit 0 / kit time.
+fgrep        100 MB  kit 0      9.152 ms    1.00x
+fgrep        100 MB  kit 1    272.790 ms    0.03x
+fawk         100 MB  kit 0     68.498 ms    1.00x
+fawk         100 MB  kit 1    286.288 ms    0.24x
+fgrep  1000 MB pipe  kit 0    575.968 ms    1.00x
+fgrep  1000 MB pipe  kit 1   3269.965 ms    0.18x
+fawk   1000 MB pipe  kit 0    707.943 ms    1.00x
+fawk   1000 MB pipe  kit 1   3201.812 ms    0.22x
+fjq     1,048,562 B  kit 0      5.357 ms    1.00x
+fjq     1,048,562 B  kit 1      6.906 ms    0.78x

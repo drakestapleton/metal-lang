@@ -1,0 +1,941 @@
+{
+  "python": "3.14.6",
+  "fixture_source": "bench/tools.py",
+  "runner_sha256": "04ec762ec05e3e6dcad3952edef730692ac2823fc71a308c90f55fe33bcda8a7",
+  "fixture_sha256": "39efb581a56e426fd253866042e2f562625e5b5d19781ca81333a3aa24ff71ef",
+  "chip": "Apple M2",
+  "os": "macOS 26.6.2",
+  "utc": "2026-12-17T23:43:22.488078+00:00",
+  "versions": {
+    "rg": "ripgrep 16.0.0 (rev 669cb4c755)",
+    "fd": "fd 10.5.2",
+    "jq": "jq-1.7.1-apple",
+    "awk": "awk version 20200816",
+    "Fire": "0.0.3.2"
+  },
+  "rounds": 6,
+  "warmups": 3,
+  "orders": [
+    [
+      "fire",
+      "omega",
+      "reference"
+    ],
+    [
+      "fire",
+      "reference",
+      "omega"
+    ],
+    [
+      "omega",
+      "fire",
+      "reference"
+    ],
+    [
+      "omega",
+      "reference",
+      "fire"
+    ],
+    [
+      "reference",
+      "fire",
+      "omega"
+    ],
+    [
+      "reference",
+      "omega",
+      "fire"
+    ]
+  ],
+  "cases": [
+    {
+      "group": "Fire",
+      "name": "Count matching lines in 262,144 lines",
+      "fire": "fgrep",
+      "omega": "bgrep",
+      "reference": "rg",
+      "commands": {
+        "fire": [
+          "fgrep",
+          "-c",
+          "fn ",
+          "lines"
+        ],
+        "omega": [
+          "bgrep",
+          "-c",
+          "fn ",
+          "lines"
+        ],
+        "reference": [
+          "rg",
+          "--no-config",
+          "-F",
+          "-c",
+          "fn ",
+          "lines"
+        ]
+      },
+      "normalize": "bytes",
+      "expected_sha256": "0f3633c0ecb81f7639c3fe70873b438e74fb8960c68f7c39e6a8eac795e70a32",
+      "samples_ms": {
+        "fire": [
+          26.4165,
+          26.100666,
+          34.251458,
+          16.931042,
+          38.6355,
+          26.845125
+        ],
+        "omega": [
+          23.768375,
+          52.806334,
+          22.533917,
+          35.173375,
+          65.9925,
+          39.870458
+        ],
+        "reference": [
+          23.099125,
+          47.685833,
+          50.619125,
+          26.885166,
+          57.855041,
+          54.598917
+        ]
+      },
+      "medians_ms": {
+        "fire": 26.630812499999998,
+        "omega": 37.5219165,
+        "reference": 49.152479
+      },
+      "omega_over_fire": 1.4089662679274246,
+      "reference_over_fire": 1.8456995632408888
+    },
+    {
+      "group": "Fire",
+      "name": "List 1,200 matching files",
+      "fire": "ffd",
+      "omega": "bfd",
+      "reference": "fd",
+      "commands": {
+        "fire": [
+          "ffd",
+          ".fire",
+          "tree"
+        ],
+        "omega": [
+          "bfd",
+          ".fire",
+          "tree"
+        ],
+        "reference": [
+          "fd",
+          "-s",
+          "--hidden",
+          "--no-ignore",
+          "-t",
+          "f",
+          "-F",
+          ".fire",
+          "tree"
+        ]
+      },
+      "normalize": "sorted-lines",
+      "expected_sha256": "95bc0fd9efc77eb12bae5f87db0a47f76c2db73eece43019a11a1299c4b622e9",
+      "samples_ms": {
+        "fire": [
+          44.31775,
+          29.416958,
+          30.36225,
+          16.0345,
+          21.325708,
+          22.847542
+        ],
+        "omega": [
+          23.003625,
+          22.399167,
+          25.214042,
+          37.399,
+          25.276416,
+          20.849209
+        ],
+        "reference": [
+          52.768917,
+          53.462666,
+          47.521708,
+          62.671291,
+          50.154584,
+          35.5835
+        ]
+      },
+      "medians_ms": {
+        "fire": 26.13225,
+        "omega": 24.1088335,
+        "reference": 51.4617505
+      },
+      "omega_over_fire": 0.9225701384304834,
+      "reference_over_fire": 1.969281271226167
+    },
+    {
+      "group": "Fire",
+      "name": "Sum logical sizes of 1,200 files",
+      "fire": "fdu",
+      "omega": "bdu",
+      "reference": "find+stat+awk",
+      "commands": {
+        "fire": [
+          "fdu",
+          "tree"
+        ],
+        "omega": [
+          "bdu",
+          "tree"
+        ],
+        "reference": [
+          "/bin/sh",
+          "-c",
+          "find tree -type f -exec stat -f %z {} + | awk '{s+=$1} END {print s, \"tree\"}'"
+        ]
+      },
+      "normalize": "size",
+      "expected_sha256": "f11ed19b0bf89e7a875c1a1c7cc0933625944d55b1d18377b281e8c2e4c79b01",
+      "samples_ms": {
+        "fire": [
+          23.139,
+          34.082791,
+          37.269916,
+          72.3535,
+          38.989916,
+          28.286875
+        ],
+        "omega": [
+          20.744584,
+          46.443417,
+          50.950833,
+          41.771417,
+          25.158542,
+          27.7925
+        ],
+        "reference": [
+          128.194791,
+          236.141458,
+          120.456958,
+          204.948167,
+          116.603042,
+          178.665208
+        ]
+      },
+      "medians_ms": {
+        "fire": 35.676353500000005,
+        "omega": 34.7819585,
+        "reference": 153.4299995
+      },
+      "omega_over_fire": 0.9749303134357606,
+      "reference_over_fire": 4.30060767000753,
+      "note": "Logical bytes in regular files. The reference is a three-command pipeline."
+    },
+    {
+      "group": "Fire",
+      "name": "Extract 12,000 JSON strings",
+      "fire": "fjq",
+      "omega": "bjq",
+      "reference": "jq",
+      "commands": {
+        "fire": [
+          "fjq",
+          "-r",
+          ".items[].name",
+          "data"
+        ],
+        "omega": [
+          "bjq",
+          "-r",
+          ".items[].name",
+          "data"
+        ],
+        "reference": [
+          "jq",
+          "-r",
+          ".items[].name",
+          "data"
+        ]
+      },
+      "normalize": "bytes",
+      "expected_sha256": "3498d3e833f057a9f6abba708dfaab74ffcd8526edea6c50541d17b170229e27",
+      "samples_ms": {
+        "fire": [
+          16.94575,
+          11.766792,
+          107.296583,
+          24.1455,
+          28.127792,
+          34.29775
+        ],
+        "omega": [
+          22.142042,
+          53.531209,
+          55.4865,
+          45.547083,
+          25.948959,
+          43.392792
+        ],
+        "reference": [
+          69.281375,
+          243.853584,
+          53.564833,
+          64.07825,
+          99.975375,
+          52.167541
+        ]
+      },
+      "medians_ms": {
+        "fire": 26.136646,
+        "omega": 44.4699375,
+        "reference": 66.6798125
+      },
+      "omega_over_fire": 1.7014400967897718,
+      "reference_over_fire": 2.551200046861407
+    },
+    {
+      "group": "Fire",
+      "name": "Sum a column of 200,000 rows",
+      "fire": "fawk",
+      "omega": "bawk",
+      "reference": "awk",
+      "commands": {
+        "fire": [
+          "fawk",
+          "-F",
+          ",",
+          "sum($2)",
+          "rows"
+        ],
+        "omega": [
+          "bawk",
+          "-F",
+          ",",
+          "sum($2)",
+          "rows"
+        ],
+        "reference": [
+          "awk",
+          "-F",
+          ",",
+          "{s+=$2} END {print s}",
+          "rows"
+        ]
+      },
+      "normalize": "bytes",
+      "expected_sha256": "2c794e525c1ba0db51f8c5352048722fbe6ee5ed5af83b8b55dd9bcb2f8c21ba",
+      "samples_ms": {
+        "fire": [
+          48.204208,
+          40.427542,
+          36.31375,
+          27.613333,
+          47.8485,
+          65.52075
+        ],
+        "omega": [
+          81.176542,
+          28.773708,
+          40.3425,
+          36.655083,
+          58.988791,
+          21.653917
+        ],
+        "reference": [
+          665.369583,
+          399.51225,
+          355.495084,
+          346.446416,
+          387.846042,
+          476.42875
+        ]
+      },
+      "medians_ms": {
+        "fire": 44.138021,
+        "omega": 38.498791499999996,
+        "reference": 393.679146
+      },
+      "omega_over_fire": 0.8722364670586384,
+      "reference_over_fire": 8.91927497157156
+    },
+    {
+      "group": "Extra",
+      "name": "Print literal matches in 2,530 files",
+      "fire": "fgrep",
+      "omega": "bgrep",
+      "reference": "rg",
+      "commands": {
+        "fire": [
+          "fgrep",
+          "fn ",
+          "<2,530 generated source paths in creation order>"
+        ],
+        "omega": [
+          "bgrep",
+          "fn ",
+          "<2,530 generated source paths in creation order>"
+        ],
+        "reference": [
+          "rg",
+          "--no-config",
+          "-F",
+          "fn ",
+          "<2,530 generated source paths in creation order>"
+        ]
+      },
+      "normalize": "sorted-lines",
+      "expected_sha256": "1682be4b6c582de2776dfb607a41247e1429db42ee0f72c5276e5d64853fcdd7",
+      "samples_ms": {
+        "fire": [
+          597.593416,
+          1114.743792,
+          589.826917,
+          932.246875,
+          780.871125,
+          1023.700042
+        ],
+        "omega": [
+          375.665041,
+          385.441333,
+          292.372958,
+          417.87625,
+          300.292709,
+          465.513583
+        ],
+        "reference": [
+          1341.3275,
+          337.750042,
+          612.979792,
+          366.917625,
+          308.965625,
+          475.924583
+        ]
+      },
+      "medians_ms": {
+        "fire": 856.559,
+        "omega": 380.553187,
+        "reference": 421.421104
+      },
+      "omega_over_fire": 0.44428134781141754,
+      "reference_over_fire": 0.49199308395568786,
+      "note": "Same explicit paths for all three tools. No directory traversal."
+    },
+    {
+      "group": "Extra",
+      "name": "List matching paths in 2,530 files",
+      "fire": "fgrep",
+      "omega": "bgrep",
+      "reference": "rg",
+      "commands": {
+        "fire": [
+          "fgrep",
+          "-l",
+          "fn",
+          "<2,530 generated source paths in creation order>"
+        ],
+        "omega": [
+          "bgrep",
+          "-l",
+          "fn",
+          "<2,530 generated source paths in creation order>"
+        ],
+        "reference": [
+          "rg",
+          "--no-config",
+          "-F",
+          "-l",
+          "fn",
+          "<2,530 generated source paths in creation order>"
+        ]
+      },
+      "normalize": "sorted-lines",
+      "expected_sha256": "85a4fa650433aabbea3ff77e0d250e3b5396a83855c5d69e80ebfaeddd1e5c40",
+      "samples_ms": {
+        "fire": [
+          413.616042,
+          460.476,
+          519.846625,
+          1284.644958,
+          400.859125,
+          469.808791
+        ],
+        "omega": [
+          150.363208,
+          339.302792,
+          176.866291,
+          199.7235,
+          238.890791,
+          418.118083
+        ],
+        "reference": [
+          394.393125,
+          534.102375,
+          582.093583,
+          785.326667,
+          752.024458,
+          542.004709
+        ]
+      },
+      "medians_ms": {
+        "fire": 465.1423955,
+        "omega": 219.3071455,
+        "reference": 562.0491460000001
+      },
+      "omega_over_fire": 0.4714838888514087,
+      "reference_over_fire": 1.208337815338959,
+      "note": "Same explicit paths for all three tools. No directory traversal."
+    },
+    {
+      "group": "Extra",
+      "name": "Count matches per file in 2,530 files",
+      "fire": "fgrep",
+      "omega": "bgrep",
+      "reference": "rg",
+      "commands": {
+        "fire": [
+          "fgrep",
+          "-c",
+          "fn",
+          "<2,530 generated source paths in creation order>"
+        ],
+        "omega": [
+          "bgrep",
+          "-c",
+          "fn",
+          "<2,530 generated source paths in creation order>"
+        ],
+        "reference": [
+          "rg",
+          "--no-config",
+          "-F",
+          "-c",
+          "fn",
+          "<2,530 generated source paths in creation order>"
+        ]
+      },
+      "normalize": "sorted-lines",
+      "expected_sha256": "a6e8b36e2f8511bbd4a80703abb198be850c53c7614c2cb201d8ca7b6efa466c",
+      "samples_ms": {
+        "fire": [
+          592.046666,
+          813.387667,
+          877.902208,
+          920.362916,
+          783.846416,
+          1129.802666
+        ],
+        "omega": [
+          198.351041,
+          410.74,
+          375.159,
+          709.791834,
+          286.031666,
+          326.67525
+        ],
+        "reference": [
+          950.909917,
+          590.388583,
+          1065.941333,
+          791.090292,
+          490.406,
+          619.373916
+        ]
+      },
+      "medians_ms": {
+        "fire": 845.6449375,
+        "omega": 350.917125,
+        "reference": 705.2321039999999
+      },
+      "omega_over_fire": 0.41496981704570307,
+      "reference_over_fire": 0.833957696341084,
+      "note": "Same explicit paths for all three tools. No directory traversal."
+    },
+    {
+      "group": "Extra",
+      "name": "Count matching lines in 4,194,304 lines",
+      "fire": "fgrep",
+      "omega": "bgrep",
+      "reference": "rg",
+      "commands": {
+        "fire": [
+          "fgrep",
+          "-c",
+          "fn ",
+          "large"
+        ],
+        "omega": [
+          "bgrep",
+          "-c",
+          "fn ",
+          "large"
+        ],
+        "reference": [
+          "rg",
+          "--no-config",
+          "-F",
+          "-c",
+          "fn ",
+          "large"
+        ]
+      },
+      "normalize": "bytes",
+      "expected_sha256": "be3b3a973edc5f34763d5808c7d0866e068ff309898e83e80bb37674405ce7a7",
+      "samples_ms": {
+        "fire": [
+          54.674334,
+          41.855208,
+          69.172917,
+          72.80475,
+          63.091667,
+          130.174916
+        ],
+        "omega": [
+          109.10975,
+          87.403833,
+          36.608083,
+          61.135625,
+          92.766459,
+          77.943333
+        ],
+        "reference": [
+          649.497042,
+          211.292333,
+          304.104375,
+          507.8575,
+          387.401459,
+          442.813959
+        ]
+      },
+      "medians_ms": {
+        "fire": 66.132292,
+        "omega": 82.67358300000001,
+        "reference": 415.107709
+      },
+      "omega_over_fire": 1.2501242660695928,
+      "reference_over_fire": 6.276929113541081
+    },
+    {
+      "group": "Extra",
+      "name": "Find 2,000 JPGs in 12,000 files",
+      "fire": "ffd",
+      "omega": "bfd",
+      "reference": "fd",
+      "commands": {
+        "fire": [
+          "ffd",
+          ".jpg",
+          "mixed"
+        ],
+        "omega": [
+          "bfd",
+          ".jpg",
+          "mixed"
+        ],
+        "reference": [
+          "fd",
+          "-H",
+          "-I",
+          "-t",
+          "f",
+          "-e",
+          "jpg",
+          ".",
+          "mixed"
+        ]
+      },
+      "normalize": "sorted-lines",
+      "expected_sha256": "a011d25b66a298bfbdaecc0f5111e186b0eddd3605f479d9487a2843f113c67f",
+      "samples_ms": {
+        "fire": [
+          127.682,
+          39.688917,
+          58.696917,
+          107.795875,
+          58.999416,
+          37.881916
+        ],
+        "omega": [
+          125.942125,
+          29.897792,
+          36.207584,
+          85.344667,
+          72.536208,
+          45.122625
+        ],
+        "reference": [
+          65.909917,
+          49.489958,
+          87.856083,
+          54.632833,
+          65.24425,
+          82.557917
+        ]
+      },
+      "medians_ms": {
+        "fire": 58.8481665,
+        "omega": 58.8294165,
+        "reference": 65.57708349999999
+      },
+      "omega_over_fire": 0.9996813834463305,
+      "reference_over_fire": 1.114343698371639,
+      "note": "Literal .jpg and extension filters select the same files on this tree."
+    },
+    {
+      "group": "Extra",
+      "name": "Sum logical sizes of 12,000 files",
+      "fire": "fdu",
+      "omega": "bdu",
+      "reference": "find+stat+awk",
+      "commands": {
+        "fire": [
+          "fdu",
+          "mixed"
+        ],
+        "omega": [
+          "bdu",
+          "mixed"
+        ],
+        "reference": [
+          "/bin/sh",
+          "-c",
+          "find mixed -type f -exec stat -f %z {} + | awk '{s+=$1} END {print s, \"mixed\"}'"
+        ]
+      },
+      "normalize": "size",
+      "expected_sha256": "24a7ec7812333264b56a3e1408634ffed558a625410c8f132f880c2c00380b18",
+      "samples_ms": {
+        "fire": [
+          56.504708,
+          36.460208,
+          36.55575,
+          82.494042,
+          76.13725,
+          40.720125
+        ],
+        "omega": [
+          65.110709,
+          38.811667,
+          28.765916,
+          36.617167,
+          95.870333,
+          43.989584
+        ],
+        "reference": [
+          375.030125,
+          409.379125,
+          307.001084,
+          465.636041,
+          479.247792,
+          459.535042
+        ]
+      },
+      "medians_ms": {
+        "fire": 48.6124165,
+        "omega": 41.400625500000004,
+        "reference": 434.45708349999995
+      },
+      "omega_over_fire": 0.8516471403967338,
+      "reference_over_fire": 8.937162864553338,
+      "note": "Logical bytes in regular files. The reference is a three-command pipeline."
+    },
+    {
+      "group": "Extra",
+      "name": "Extract 20,000 nested names from one array",
+      "fire": "fjq",
+      "omega": "bjq",
+      "reference": "jq",
+      "commands": {
+        "fire": [
+          "fjq",
+          "-r",
+          ".[].user.name",
+          "nested"
+        ],
+        "omega": [
+          "bjq",
+          "-r",
+          ".[].user.name",
+          "nested"
+        ],
+        "reference": [
+          "jq",
+          "-r",
+          ".[].user.name",
+          "nested"
+        ]
+      },
+      "normalize": "bytes",
+      "expected_sha256": "95cd71996dbf9c54ff8f34ede5b6787ed6b1d597ec12547c8f94c16da36e7ecc",
+      "samples_ms": {
+        "fire": [
+          51.105083,
+          76.448666,
+          149.206041,
+          67.837416,
+          69.075875,
+          46.888208
+        ],
+        "omega": [
+          50.457292,
+          96.57375,
+          85.563917,
+          46.711667,
+          49.658625,
+          43.673292
+        ],
+        "reference": [
+          187.658625,
+          275.437625,
+          283.777708,
+          243.859084,
+          409.860583,
+          202.787292
+        ]
+      },
+      "medians_ms": {
+        "fire": 68.45664550000001,
+        "omega": 50.0579585,
+        "reference": 259.6483545
+      },
+      "omega_over_fire": 0.731235925079034,
+      "reference_over_fire": 3.792887492566371
+    },
+    {
+      "group": "Extra",
+      "name": "Print first field of 1,000,000 rows",
+      "fire": "fawk",
+      "omega": "bawk",
+      "reference": "awk",
+      "commands": {
+        "fire": [
+          "fawk",
+          "{print $1}",
+          "log"
+        ],
+        "omega": [
+          "bawk",
+          "{print $1}",
+          "log"
+        ],
+        "reference": [
+          "awk",
+          "{print $1}",
+          "log"
+        ]
+      },
+      "normalize": "bytes",
+      "expected_sha256": "4c448c88c6a2b4a4d3b23f330180ea0d2ff58eb720788bd635f1cfed9bec95f2",
+      "samples_ms": {
+        "fire": [
+          679.644625,
+          233.000375,
+          189.504917,
+          373.222625,
+          160.965291,
+          112.298167
+        ],
+        "omega": [
+          221.2245,
+          393.572792,
+          362.005792,
+          125.941666,
+          171.449291,
+          239.501541
+        ],
+        "reference": [
+          3998.445958,
+          4721.29325,
+          3064.076333,
+          5008.040084,
+          4852.715125,
+          2089.485792
+        ]
+      },
+      "medians_ms": {
+        "fire": 211.252646,
+        "omega": 230.3630205,
+        "reference": 4359.8696039999995
+      },
+      "omega_over_fire": 1.090462178163676,
+      "reference_over_fire": 20.638177492934215
+    },
+    {
+      "group": "Extra",
+      "name": "Sum third field of 1,000,000 rows",
+      "fire": "fawk",
+      "omega": "bawk",
+      "reference": "awk",
+      "commands": {
+        "fire": [
+          "fawk",
+          "sum($3)",
+          "log"
+        ],
+        "omega": [
+          "bawk",
+          "sum($3)",
+          "log"
+        ],
+        "reference": [
+          "awk",
+          "{s+=$3} END {print s}",
+          "log"
+        ]
+      },
+      "normalize": "bytes",
+      "expected_sha256": "cf12a2e59de005c8135baba116b463ee784e6f3f942eb91a790c07d3c62f9b0e",
+      "samples_ms": {
+        "fire": [
+          145.270292,
+          62.352667,
+          48.166833,
+          65.491083,
+          81.180708,
+          82.132416
+        ],
+        "omega": [
+          125.094041,
+          44.731334,
+          38.522459,
+          45.039083,
+          29.282625,
+          36.084625
+        ],
+        "reference": [
+          3660.65575,
+          6159.376209,
+          2320.272458,
+          2132.298542,
+          1650.703834,
+          1987.8195
+        ]
+      },
+      "medians_ms": {
+        "fire": 73.33589549999999,
+        "omega": 41.6268965,
+        "reference": 2226.2855
+      },
+      "omega_over_fire": 0.5676196658701741,
+      "reference_over_fire": 30.35737799097306
+    }
+  ],
+  "binary_sha256": {
+    "ffd": "20baff41cda5c8e861bf978c4bfe692915015c9b81ad21afc7ceec03006e702e",
+    "bfd": "f281e105626fc42e1ac55923d576b8d8ce0b9cdbac31d9a7d66600d5e2333683",
+    "fdu": "956c7b65909999a7189ae4f624627eceff9cf0cf0d9fccb4952c1f33d253c737",
+    "bdu": "f281e105626fc42e1ac55923d576b8d8ce0b9cdbac31d9a7d66600d5e2333683",
+    "bawk": "f281e105626fc42e1ac55923d576b8d8ce0b9cdbac31d9a7d66600d5e2333683",
+    "fawk": "594e268b509bbd699bdf87462f87a44d06e83a9e06f27cb40c1dcc8715772009",
+    "bjq": "f281e105626fc42e1ac55923d576b8d8ce0b9cdbac31d9a7d66600d5e2333683",
+    "fjq": "a49a99c3cc1983e80bb22734de3e01e1c797c64cd8b53e9fa8aa242b8082f1dc",
+    "fgrep": "c435bcb197b44729c622ada18cb118687d18a294babb67eda98e59f0adb37c8d",
+    "bgrep": "f281e105626fc42e1ac55923d576b8d8ce0b9cdbac31d9a7d66600d5e2333683",
+    "firec": "9382684f42837d4f6994f3269751c6335dfad9712abddd08d31e5183aac6e722"
+  },
+  "archive_sha256": {},
+  "timing": "Wall time including startup and pipe capture. Every output checked outside timing."
+}

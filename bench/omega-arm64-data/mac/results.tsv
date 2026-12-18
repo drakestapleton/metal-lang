@@ -1,0 +1,22 @@
+Count matching lines in 262,144 lines	26.6308125	37.5219165	loss
+List 1,200 matching files	26.1322500	24.1088335	win
+Sum logical sizes of 1,200 files	35.6763535	34.7819585	win
+Extract 12,000 JSON strings	26.1366460	44.4699375	loss
+Sum a column of 200,000 rows	44.1380210	38.4987915	win
+Print literal matches in 2,530 files	856.5590000	380.5531870	win
+List matching paths in 2,530 files	465.1423955	219.3071455	win
+Count matches per file in 2,530 files	845.6449375	350.9171250	win
+Count matching lines in 4,194,304 lines	66.1322920	82.6735830	loss
+Find 2,000 JPGs in 12,000 files	58.8481665	58.8294165	win
+Sum logical sizes of 12,000 files	48.6124165	41.4006255	win
+Extract 20,000 nested names from one array	68.4566455	50.0579585	win
+Print first field of 1,000,000 rows	211.2526460	230.3630205	loss
+Sum third field of 1,000,000 rows	73.3358955	41.6268965	win
+Search 100 MB	54.5907500	37.2309165	win
+Sum 100 MB	466.8590415	76.0218335	win
+Search 1 GB pipe	7380.6015205	11755.1772910	loss
+Sum 1 GB pipe	28451.6462085	34637.6900625	loss
+List 100000 files	390.3219165	557.0743545	loss
+Sum sizes 100000 files	358.3098955	380.8305000	loss
+Extract 49931 JSON names	66.8622915	64.6174165	win
+W/T/L	13	0	8
